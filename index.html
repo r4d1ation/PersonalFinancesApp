@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Økonomi</title>
+  <meta name="description" content="Overblik over din privatøkonomi">
+  <meta name="theme-color" content="#2a78d6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Økonomi">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <h1 id="titel">Måned</h1>
+    <button id="knap-indstillinger" class="ikon-knap" aria-label="Indstillinger">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7 7 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <section id="vis-maaned" class="visning"></section>
+    <section id="vis-udvikling" class="visning" hidden></section>
+    <section id="vis-formue" class="visning" hidden></section>
+    <section id="vis-poster" class="visning" hidden></section>
+    <section id="vis-indstillinger" class="visning" hidden></section>
+  </main>
+
+  <button id="knap-ny" class="fab" aria-label="Ny postering">
+    <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+  </button>
+
+  <nav class="faner">
+    <button data-vis="maaned" class="aktiv">Måned</button>
+    <button data-vis="udvikling">Udvikling</button>
+    <button data-vis="formue">Formue</button>
+    <button data-vis="poster">Poster</button>
+  </nav>
+
+  <dialog id="dlg-post" class="helskaerm">
+    <form id="form-post" novalidate>
+      <header class="post-top">
+        <button type="button" class="ikon-knap" data-luk aria-label="Luk">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+        <h2 id="post-titel">Ny postering</h2>
+        <button type="button" id="knap-slet-post" class="ikon-knap fare-ikon" aria-label="Slet postering">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </header>
+
+      <div id="type-vaelger" class="faneblade" role="group" aria-label="Type">
+        <button type="button" data-type="udgift">Udgift</button>
+        <button type="button" data-type="indtaegt">Indtægt</button>
+        <button type="button" data-type="opsparing">Opsparing</button>
+      </div>
+
+      <label class="beloeb-felt">
+        <span class="etiket-lille">Beløb</span>
+        <input name="beloeb" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Beløb i kroner" required>
+        <span class="enhed">kr.</span>
+      </label>
+
+      <div id="retning-vaelger" class="segmenter retning" role="group" aria-label="Retning" hidden>
+        <button type="button" data-retning="ind">Sæt ind / køb</button>
+        <button type="button" data-retning="ud">Hæv / sælg</button>
+      </div>
+
+      <label class="note-felt">
+        <span class="etiket">Note</span>
+        <input name="note" list="note-liste" autocomplete="off" placeholder="Fx butik (valgfri)">
+        <datalist id="note-liste"></datalist>
+      </label>
+
+      <div class="kategori-felt">
+        <div class="etiket">Kategori <span id="forslag" class="forslag"></span></div>
+        <div id="kategori-chips" class="chips" role="group" aria-label="Kategori"></div>
+        <input type="hidden" name="kategori">
+      </div>
+
+      <div id="udlaeg-felt" class="udlaeg-felt" hidden>
+        <div class="etiket">Hvem har du lagt ud for?</div>
+        <div id="person-chips" class="chips" role="group" aria-label="Person"></div>
+        <label class="skift">
+          <span>Del udgiften</span>
+          <input type="checkbox" id="del-udgift" role="switch">
+          <span class="skift-knap" aria-hidden="true"></span>
+        </label>
+        <p id="udlaeg-info" class="hjaelp"></p>
+        <div id="del-felter" hidden>
+          <label class="del-linje">
+            <span>Din del</span>
+            <span class="del-input"><input id="egen-del" inputmode="decimal" autocomplete="off" placeholder="0,00"><span>kr.</span></span>
+          </label>
+          <div class="chips smaa" role="group" aria-label="Genveje til din del">
+            <button type="button" class="chip" data-broek="0.5">Halvdelen</button>
+            <button type="button" class="chip" data-broek="0.3333333333">En tredjedel</button>
+          </div>
+          <div class="del-linje"><span id="anden-del-tekst">Personen betaler</span><strong id="anden-del" class="tal"></strong></div>
+          <div class="etiket">Din del bogføres som</div>
+          <div id="egen-kat-chips" class="chips" role="group" aria-label="Kategori for din del"></div>
+        </div>
+        <p id="betalt-status" class="hjaelp" hidden></p>
+      </div>
+
+      <div id="gentag-felt" class="udlaeg-felt" hidden>
+        <label class="skift" id="gentag-skift">
+          <span>Gentag</span>
+          <input type="checkbox" id="gentag" role="switch">
+          <span class="skift-knap" aria-hidden="true"></span>
+        </label>
+        <div id="gentag-valg" hidden>
+          <div class="etiket">Hvor tit?</div>
+          <div id="interval-chips" class="chips" role="group" aria-label="Hvor tit"></div>
+          <p id="gentag-info" class="hjaelp"></p>
+        </div>
+        <p id="fast-info" class="hjaelp" hidden></p>
+      </div>
+
+      <label class="dato-felt">
+        <span>Dato</span>
+        <span id="dato-visning" class="dato-visning"></span>
+        <input name="dato" type="date" class="dato-skjult" required>
+      </label>
+
+      <div class="fyld"></div>
+      <button type="submit" class="knap stor">Gem postering</button>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-spoerg">
+    <form method="dialog">
+      <p id="spoerg-tekst"></p>
+      <input id="spoerg-input" inputmode="decimal" autocomplete="off" hidden>
+      <!-- OK står først, så Enter vælger OK; CSS viser Annullér til venstre. -->
+      <div class="knaprad spoerg-knapper">
+        <button id="spoerg-ok" value="ok" class="knap">OK</button>
+        <button id="spoerg-tredje" value="tredje" class="knap sekundaer" hidden></button>
+        <button id="spoerg-annuller" value="annuller" class="knap sekundaer">Annullér</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-beholdning">
+    <form id="form-beholdning" novalidate>
+      <h2 id="beholdning-titel">Ny beholdning</h2>
+      <label>Type
+        <select name="btype">
+          <option value="aktie">Aktie/ETF</option>
+          <option value="krypto">Kryptovaluta</option>
+          <option value="fond">Investeringsfond</option>
+          <option value="skins">CS-skins</option>
+        </select>
+      </label>
+      <div id="kursmode-felt" class="segmenter radio">
+        <label><input type="radio" name="kursmode" value="auto"> Hent kurs</label>
+        <label><input type="radio" name="kursmode" value="manuel"> Indtast værdi</label>
+      </div>
+      <div id="auto-felter">
+        <label>Søg efter navn eller kursforkortelse
+          <span class="soeg">
+            <input name="soeg" autocomplete="off" placeholder="fx Novo, AAPL eller bitcoin">
+            <button type="button" id="knap-soeg" class="knap sekundaer">Søg</button>
+          </span>
+        </label>
+        <ul id="soege-resultater" class="soege-resultater"></ul>
+        <p id="valgt-papir" class="hjaelp"></p>
+        <input type="hidden" name="symbol">
+        <input type="hidden" name="boers">
+        <input type="hidden" name="kilde">
+        <input type="hidden" name="mssymbol">
+        <label>Antal
+          <input name="antal" inputmode="decimal" autocomplete="off" placeholder="fx 10 eller 0,05">
+        </label>
+      </div>
+      <label>Navn
+        <input name="navn" autocomplete="off" required>
+      </label>
+      <div id="manuel-felter">
+        <label>Værdi i alt (kr.)
+          <input name="vaerdi" inputmode="decimal" autocomplete="off" placeholder="0,00">
+        </label>
+        <p class="hjaelp">Opdatér værdien en gang om måneden for at følge udviklingen.</p>
+      </div>
+      <p id="beholdning-fejl" class="fejl"></p>
+      <div class="knaprad">
+        <button type="button" id="knap-slet-beholdning" class="knap fare">Slet</button>
+        <span class="fyld"></span>
+        <button type="button" class="knap sekundaer" data-luk>Annullér</button>
+        <button type="submit" class="knap">Gem</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/regnskab.js"></script>
+  <script src="js/danske-papirer.js"></script>
+  <script src="js/kurser.js"></script>
+  <script src="js/grafer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
